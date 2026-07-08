@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTICA CVR 관리자 페이지</title>
+<style>
+  :root {
+    --green-dark: #1E3A2F;
+    --green-mid:  #2D5A45;
+    --green-light:#E8F5E9;
+    --green-pale: #F4FAF5;
+    --green-acc:  #4CAF50;
+    --amber:      #F59E0B;
+    --red:        #EF4444;
+    --gray-100:   #F5F5F5;
+    --gray-300:   #D1D5DB;
+    --gray-500:   #6B7280;
+    --gray-700:   #374151;
+    --white:      #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--green-pale); color: var(--gray-700); font-size: 14px; }
+
+  /* 헤더 */
+  .header {
+    background: var(--green-dark);
+    color: white;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header h1 { font-size: 1.15rem; font-weight: 700; }
+  .header p  { font-size: .8rem; opacity: .7; margin-top: 3px; }
+  .btn-refresh {
+    background: var(--green-acc);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-refresh:hover { background: #388E3C; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* 요약 카드 */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media(max-width:700px) { .summary-grid { grid-template-columns: repeat(2,1fr); } }
+
+  .summary-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 18px 16px;
+    box-shadow: 0 1px 5px rgba(0,0,0,.07);
+    text-align: center;
+  }
+  .summary-card .num { font-size: 2rem; font-weight: 800; color: var(--green-dark); }
+  .summary-card .lbl { font-size: .8rem; color: var(--gray-500); margin-top: 4px; }
+
+  /* 탭 */
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 2px solid var(--gray-300);
+    background: var(--white);
+    cursor: pointer;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .tab.active {
+    border-color: var(--green-dark);
+    background: var(--green-dark);
+    color: white;
+  }
+
+  /* 카드 */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 1px 5px rgba(0,0,0,.07);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--green-light);
+  }
+
+  /* 응답자 목록 */
+  .respondent-list { display: flex; flex-direction: column; gap: 10px; }
+  .respondent-item {
+    border: 1.5px solid var(--gray-300);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .respondent-item:hover { border-color: var(--green-acc); background: var(--green-pale); }
+  .respondent-item .r-name { font-weight: 700; color: var(--green-dark); font-size: .95rem; }
+  .respondent-item .r-info { font-size: .8rem; color: var(--gray-500); margin-top: 2px; }
+  .respondent-item .r-date { font-size: .78rem; color: var(--gray-500); text-align: right; }
+  .badge-done {
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+  }
+
+  /* 상세 모달 */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 200;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--white);
+    border-radius: 14px;
+    max-width: 700px;
+    width: 100%;
+    padding: 28px 24px;
+    margin: auto;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--gray-100);
+    border: none;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal h2 { font-size: 1.1rem; font-weight: 700; color: var(--green-dark); margin-bottom: 16px; }
+
+  /* 문항별 평정 표시 */
+  .item-rating-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: .85rem;
+  }
+  .item-no-badge {
+    background: var(--green-dark);
+    color: white;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .score-chip {
+    font-weight: 800;
+    font-size: .9rem;
+    padding: 2px 10px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .score-3 { background: var(--green-light); color: var(--green-dark); }
+  .score-2 { background: #FFF8E1; color: #92400E; }
+  .score-1 { background: #FEE2E2; color: #991B1B; }
+  .item-text-sm { color: var(--gray-700); line-height: 1.5; flex: 1; }
+  .item-comment-sm { font-size: .78rem; color: var(--gray-500); font-style: italic; margin-top: 2px; }
+
+  /* CVR 표 */
+  .cvr-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .cvr-table th {
+    background: var(--green-dark);
+    color: white;
+    padding: 9px 10px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .cvr-table td { padding: 8px 10px; border-bottom: 1px solid var(--gray-100); }
+  .cvr-table tr:nth-child(odd) td { background: var(--gray-100); }
+  .cvr-table td:nth-child(3), .cvr-table td:nth-child(4), .cvr-table td:nth-child(5) { text-align: center; }
+  .cvr-pass { background: var(--green-light) !important; color: var(--green-dark); font-weight: 700; }
+  .cvr-fail { background: #FEE2E2 !important; color: #991B1B; font-weight: 700; }
+  .cvr-pending { color: var(--gray-500); font-style: italic; }
+
+  /* 축 헤더 행 */
+  .axis-row td {
+    background: var(--green-mid) !important;
+    color: white !important;
+    font-weight: 700;
+    padding: 6px 10px;
+  }
+
+  .loading { text-align: center; padding: 40px; color: var(--gray-500); font-size: .95rem; }
+  .empty { text-align: center; padding: 40px; color: var(--gray-500); }
+  .empty .emoji { font-size: 2.5rem; margin-bottom: 12px; }
+
+  /* 다운로드 버튼 */
+  .btn-dl {
+    background: var(--green-mid);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 12px;
+  }
+  .btn-dl:hover { background: var(--green-dark); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .info-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .info-chip {
+    background: var(--green-pale);
+    border: 1px solid var(--green-light);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: .8rem;
+    color: var(--green-dark);
+  }
+  .info-chip strong { color: var(--green-dark); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🌿 HTICA CVR 관리자 페이지</h1>
+    <p>원예치료 내담자 초기 사정 척도 — 전문가 평정 결과 관리</p>
+  </div>
+  <button class="btn-refresh" onclick="loadData()">🔄 새로고침</button>
+</div>
+
+<div class="container">
+
+  <!-- 요약 -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="num" id="totalCount">-</div>
+      <div class="lbl">전체 응답 수</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" id="passCount" style="color:var(--green-acc)">-</div>
+      <div class="lbl">CVR 통과 문항 (≥0.62)</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" id="failCount" style="color:var(--red)">-</div>
+      <div class="lbl">CVR 미통과 문항</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" id="pendingCount" style="color:var(--amber)">-</div>
+      <div class="lbl">집계 대기 중</div>
+    </div>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('responses')">📋 응답자 목록</button>
+    <button class="tab" onclick="switchTab('cvr')">📊 CVR 분석표</button>
+    <button class="tab" onclick="switchTab('summary')">💬 종합 의견</button>
+  </div>
+
+  <!-- 탭 1: 응답자 목록 -->
+  <div id="tab-responses" class="tab-content active">
+    <div class="card">
+      <div class="card-title">응답자 목록</div>
+      <div id="respondentList" class="loading">데이터 불러오는 중...</div>
+    </div>
+  </div>
+
+  <!-- 탭 2: CVR 분석표 -->
+  <div id="tab-cvr" class="tab-content">
+    <div class="card">
+      <div class="card-title">문항별 CVR 분석표
+        <span style="font-size:.78rem;color:var(--gray-500);font-weight:400;margin-left:8px;">전문가 10명 기준 CVR ≥ 0.62 채택</span>
+      </div>
+      <div id="cvrTable" class="loading">데이터 불러오는 중...</div>
+      <button class="btn-dl" onclick="downloadCSV()">📥 CSV로 내보내기</button>
+    </div>
+  </div>
+
+  <!-- 탭 3: 종합 의견 -->
+  <div id="tab-summary" class="tab-content">
+    <div class="card">
+      <div class="card-title">전문가 종합 의견 모음</div>
+      <div id="summaryList" class="loading">데이터 불러오는 중...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 상세 모달 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, collection, getDocs, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA40OooHSHAyCc-kwps50pDJ504f92hxfo",
+  authDomain: "pjw-cert.firebaseapp.com",
+  projectId: "pjw-cert",
+  storageBucket: "pjw-cert.appspot.com",
+  messagingSenderId: "908322816052",
+  appId: "1:908322816052:web:placeholder"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const ITEMS = [
+  {no:1,axis:'S',sub:'시각',text:'다양한 색깔의 꽃과 식물이 있는 공간에 있으면 기분이 좋아진다.'},
+  {no:2,axis:'S',sub:'시각',text:'초록빛 잎이 무성한 풍경을 바라보면 마음이 편안해진다.'},
+  {no:3,axis:'S',sub:'청각',text:'바람에 나뭇잎이 흔들리는 소리를 들으면 마음이 차분해진다.'},
+  {no:4,axis:'S',sub:'청각',text:'물 주는 소리나 자연의 소리가 나를 편안하게 만든다.'},
+  {no:5,axis:'S',sub:'후각',text:'흙냄새나 풀냄새를 맡으면 기분이 좋아진다.'},
+  {no:6,axis:'S',sub:'후각',text:'꽃이나 허브의 향기가 나를 기분 좋게 한다.'},
+  {no:7,axis:'S',sub:'촉각',text:'흙을 손으로 직접 만지는 감촉이 좋다.'},
+  {no:8,axis:'S',sub:'촉각',text:'식물의 잎이나 줄기를 손으로 만질 때 편안함을 느낀다.'},
+  {no:9,axis:'S',sub:'역채점',text:'자연의 냄새나 흙냄새가 불편하게 느껴진다.'},
+  {no:10,axis:'S',sub:'역채점',text:'식물을 직접 만지는 것이 내키지 않는 편이다.'},
+  {no:11,axis:'A',sub:'내적통제',text:'식물이 잘 자라는 것은 내가 얼마나 정성껏 돌보느냐에 달려 있다고 생각한다.'},
+  {no:12,axis:'A',sub:'내적통제',text:'원예 활동에서 어떤 방법을 선택하느냐에 따라 결과가 달라질 수 있다고 믿는다.'},
+  {no:13,axis:'A',sub:'외적통제',text:'식물이 잘 자라고 못 자라는 것은 타고난 환경이나 운에 달려 있다고 생각한다.'},
+  {no:14,axis:'A',sub:'외적통제',text:'원예 활동에서 결과가 좋지 않으면 대부분 상황 탓이라고 생각하는 편이다.'},
+  {no:15,axis:'A',sub:'통제신념',text:'원예 활동에서 내가 어떻게 하느냐에 따라 식물의 상태가 달라진다고 생각한다.'},
+  {no:16,axis:'R',sub:'집단지향',text:'다른 사람들과 함께 식물을 가꾸는 활동이 좋다.'},
+  {no:17,axis:'R',sub:'집단지향',text:'원예 활동 중 다른 참여자와 이야기를 나누는 시간이 즐겁다.'},
+  {no:18,axis:'R',sub:'집단지향',text:'내가 키운 식물이나 작품을 다른 사람과 나누고 싶은 마음이 든다.'},
+  {no:19,axis:'R',sub:'개인지향',text:'혼자 조용히 식물을 돌보는 시간이 더 편안하다.'},
+  {no:20,axis:'R',sub:'개인지향',text:'원예 활동은 다른 사람 없이 혼자 할 때 더 집중이 잘 된다.'},
+  {no:21,axis:'C',sub:'변화효능감',text:'원예 활동을 통해 나는 지금보다 달라질 수 있다고 생각한다.'},
+  {no:22,axis:'C',sub:'변화효능감',text:'나는 원예치료를 통해 나의 생활 방식을 변화시킬 수 있다고 생각한다.'},
+  {no:23,axis:'C',sub:'시도의지',text:'원예치료에서 한 번도 해보지 않은 새로운 활동에 도전해보고 싶다.'},
+  {no:24,axis:'C',sub:'시도의지',text:'익숙하지 않은 식물이나 방법이라도 시도해볼 마음이 있다.'},
+  {no:25,axis:'C',sub:'변화동기',text:'지금의 나에게는 변화와 새로운 시도가 필요하다고 느낄 수 있다.'},
+  {no:26,axis:'C',sub:'역채점',text:'지금 방식 그대로가 나에게 가장 잘 맞는다고 생각한다.'},
+];
+
+let allDocs = [];
+
+window.loadData = async function() {
+  try {
+    const q = query(collection(db, 'htica_cvr_ratings'));
+    const snap = await getDocs(q);
+    allDocs = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    renderAll();
+  } catch(e) {
+    document.getElementById('respondentList').innerHTML =
+      `<div class="empty"><div class="emoji">⚠️</div><p>데이터를 불러오지 못했어요.<br>${e.message}</p></div>`;
+  }
+};
+
+function renderAll() {
+  renderRespondents();
+  renderCVR();
+  renderSummary();
+  updateSummaryCards();
+}
+
+function updateSummaryCards() {
+  const n = allDocs.length;
+  document.getElementById('totalCount').textContent = n;
+  if(n === 0) {
+    document.getElementById('passCount').textContent = '-';
+    document.getElementById('failCount').textContent = '-';
+    document.getElementById('pendingCount').textContent = '26';
+    return;
+  }
+  const cvrData = calcCVR();
+  const pass = cvrData.filter(d => d.cvr !== null && d.cvr >= 0.62).length;
+  const fail = cvrData.filter(d => d.cvr !== null && d.cvr < 0.62).length;
+  const pending = cvrData.filter(d => d.cvr === null).length;
+  document.getElementById('passCount').textContent = pass;
+  document.getElementById('failCount').textContent = fail;
+  document.getElementById('pendingCount').textContent = pending;
+}
+
+function calcCVR() {
+  return ITEMS.map(item => {
+    const ratings = allDocs.map(d => parseInt(d.ratings?.[`item_${item.no}`] || 0)).filter(v => v > 0);
+    if(ratings.length === 0) return {...item, ne:0, n:0, cvr:null};
+    const ne = ratings.filter(v => v === 3).length;
+    const n = ratings.length;
+    const cvr = (ne - n/2) / (n/2);
+    return {...item, ne, n, cvr: Math.round(cvr*100)/100};
+  });
+}
+
+// 응답자 목록
+function renderRespondents() {
+  const el = document.getElementById('respondentList');
+  if(allDocs.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="emoji">📭</div><p>아직 응답이 없어요.<br>전문가들에게 링크를 공유해주세요.</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="respondent-list">${allDocs.map((d,i) => {
+    const ts = d.submittedAt?.toDate?.()?.toLocaleDateString('ko-KR') || d.date || '날짜 미상';
+    return `<div class="respondent-item" onclick="showDetail('${d.id}')">
+      <div>
+        <div class="r-name">${d.name || '이름 미입력'} <span class="badge-done">제출완료</span></div>
+        <div class="r-info">${d.org || ''} · ${d.major || ''} · 경력: ${d.career || ''}</div>
+      </div>
+      <div class="r-date">${ts}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// CVR 표
+function renderCVR() {
+  const el = document.getElementById('cvrTable');
+  if(allDocs.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="emoji">📊</div><p>응답이 모이면 CVR이 자동 계산됩니다.</p></div>`;
+    return;
+  }
+  const cvrData = calcCVR();
+  const n = allDocs.length;
+  let html = `<table class="cvr-table">
+    <thead><tr>
+      <th>번호</th><th>구인</th><th>문항 내용</th>
+      <th>Ne<br><small>(3점)</small></th>
+      <th>N<br><small>(응답수)</small></th>
+      <th>CVR</th><th>판정</th>
+    </tr></thead><tbody>`;
+
+  let currentAxis = '';
+  const axisNames = {S:'S축 — 감각 환경 적합성', A:'A축 — 통제 환경 적합성', R:'R축 — 사회 환경 적합성', C:'C축 — 변화 환경 적합성'};
+
+  cvrData.forEach(d => {
+    if(d.axis !== currentAxis) {
+      currentAxis = d.axis;
+      html += `<tr class="axis-row"><td colspan="7">${axisNames[currentAxis]}</td></tr>`;
+    }
+    const cvrStr = d.cvr !== null ? d.cvr.toFixed(2) : '-';
+    const judgement = d.cvr === null ? `<span class="cvr-pending">대기중</span>`
+      : d.cvr >= 0.62 ? '<span style="color:var(--green-dark);font-weight:700;">✅ 채택</span>'
+      : '<span style="color:var(--red);font-weight:700;">❌ 검토</span>';
+    const rowClass = d.cvr === null ? '' : d.cvr >= 0.62 ? 'cvr-pass' : 'cvr-fail';
+    html += `<tr>
+      <td style="text-align:center;font-weight:700;">${d.no}</td>
+      <td style="text-align:center;"><span style="background:var(--green-light);color:var(--green-dark);padding:2px 6px;border-radius:4px;font-size:.75rem;font-weight:700;">${d.sub}</span></td>
+      <td>${d.text}</td>
+      <td style="text-align:center;">${d.ne}</td>
+      <td style="text-align:center;">${d.n}</td>
+      <td class="${rowClass}" style="text-align:center;font-weight:700;">${cvrStr}</td>
+      <td style="text-align:center;">${judgement}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>
+    <p style="margin-top:10px;font-size:.78rem;color:var(--gray-500);">
+      * CVR = (Ne - N/2) / (N/2) · 현재 응답자 수: ${n}명 · 채택 기준: CVR ≥ 0.62 (Wilson et al., 2012, 전문가 10명 기준)
+    </p>`;
+  el.innerHTML = html;
+}
+
+// 종합 의견
+function renderSummary() {
+  const el = document.getElementById('summaryList');
+  if(allDocs.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="emoji">💬</div><p>아직 응답이 없어요.</p></div>`;
+    return;
+  }
+  el.innerHTML = allDocs.map((d,i) => `
+    <div style="border:1.5px solid var(--gray-300);border-radius:10px;padding:16px;margin-bottom:12px;">
+      <div style="font-weight:700;color:var(--green-dark);margin-bottom:8px;">${d.name} (${d.org})</div>
+      <div class="info-row">
+        <span class="info-chip">타당성: <strong>${d.summary?.validity === 'yes' ? '✅ 부합' : '❌ 미부합'}</strong></span>
+        <span class="info-chip">이론근거: <strong>${d.summary?.theory === 'yes' ? '✅ 적절' : '❌ 보완필요'}</strong></span>
+        <span class="info-chip">문항수: <strong>${d.summary?.count === 'yes' ? '✅ 적절' : '❌ 조정필요'}</strong></span>
+        <span class="info-chip">현장적용: <strong>${d.summary?.field === 'yes' ? '✅ 가능' : '❌ 수정필요'}</strong></span>
+      </div>
+      ${d.suggestion ? `<div style="margin-top:8px;"><strong style="font-size:.82rem;color:var(--green-mid);">수정 제안:</strong><p style="font-size:.88rem;margin-top:4px;">${d.suggestion}</p></div>` : ''}
+      ${d.freeComment ? `<div style="margin-top:8px;"><strong style="font-size:.82rem;color:var(--green-mid);">자유 의견:</strong><p style="font-size:.88rem;margin-top:4px;">${d.freeComment}</p></div>` : ''}
+    </div>
+  `).join('');
+}
+
+// 상세 모달
+window.showDetail = function(id) {
+  const d = allDocs.find(x => x.id === id);
+  if(!d) return;
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <h2>📋 ${d.name} 상세 응답</h2>
+    <div class="info-row" style="margin-bottom:14px;">
+      <span class="info-chip"><strong>소속:</strong> ${d.org}</span>
+      <span class="info-chip"><strong>전공:</strong> ${d.major}</span>
+      <span class="info-chip"><strong>경력:</strong> ${d.career}</span>
+      <span class="info-chip"><strong>작성일:</strong> ${d.date}</span>
+    </div>
+    ${ITEMS.map(item => {
+      const score = d.ratings?.[`item_${item.no}`] || '-';
+      const comment = d.comments?.[`comment_${item.no}`] || '';
+      const chipClass = score === '3' ? 'score-3' : score === '2' ? 'score-2' : score === '1' ? 'score-1' : '';
+      return `<div class="item-rating-row">
+        <span class="item-no-badge">${item.no}</span>
+        <span class="score-chip ${chipClass}">${score}점</span>
+        <div class="item-text-sm">
+          <div>[${item.sub}] ${item.text}</div>
+          ${comment ? `<div class="item-comment-sm">💬 ${comment}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+};
+
+window.closeModal = function(e) {
+  if(!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+};
+
+// CSV 내보내기
+window.downloadCSV = function() {
+  const cvrData = calcCVR();
+  const n = allDocs.length;
+  let csv = '\uFEFF번호,축,구인,문항내용,Ne(3점),N(응답수),CVR,판정\n';
+  cvrData.forEach(d => {
+    const cvr = d.cvr !== null ? d.cvr.toFixed(2) : '';
+    const judge = d.cvr === null ? '대기중' : d.cvr >= 0.62 ? '채택' : '검토필요';
+    csv += `${d.no},${d.axis}축,${d.sub},"${d.text}",${d.ne},${d.n},${cvr},${judge}\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'HTICA_CVR_결과.csv';
+  a.click();
+};
+
+// 탭 전환
+window.switchTab = function(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+};
+
+// 초기 로드
+loadData();
+</script>
+</body>
+</html>
