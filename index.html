@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTICA CVR 전문가 평정</title>
+<style>
+  /* ── 토큰 ── */
+  :root {
+    --green-dark:  #1E3A2F;
+    --green-mid:   #2D5A45;
+    --green-light: #E8F5E9;
+    --green-pale:  #F4FAF5;
+    --green-acc:   #4CAF50;
+    --amber:       #F59E0B;
+    --red:         #EF4444;
+    --gray-100:    #F5F5F5;
+    --gray-300:    #D1D5DB;
+    --gray-500:    #6B7280;
+    --gray-700:    #374151;
+    --white:       #FFFFFF;
+    --font-main:   'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-main);
+    background: var(--green-pale);
+    color: var(--gray-700);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── 헤더 ── */
+  .site-header {
+    background: var(--green-dark);
+    color: white;
+    padding: 28px 24px 24px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .site-header .emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
+  .site-header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.3px; }
+  .site-header p  { font-size: .85rem; opacity: .75; margin-top: 4px; }
+
+  /* ── 진행바 ── */
+  .progress-wrap {
+    background: rgba(255,255,255,.15);
+    height: 5px;
+    margin-top: 14px;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--green-acc);
+    border-radius: 99px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+  .progress-label { font-size:.75rem; opacity:.7; margin-top:4px; }
+
+  /* ── 레이아웃 ── */
+  .container { max-width: 780px; margin: 0 auto; padding: 28px 16px 60px; }
+
+  /* ── 카드 ── */
+  .card {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    padding: 28px 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--green-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .badge {
+    background: var(--green-dark);
+    color: white;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    letter-spacing: .5px;
+  }
+
+  /* ── 안내 박스 ── */
+  .info-box {
+    background: var(--green-light);
+    border-left: 4px solid var(--green-acc);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: .9rem;
+  }
+  .info-box strong { color: var(--green-dark); }
+
+  .warn-box {
+    background: #FFF8E1;
+    border-left: 4px solid var(--amber);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: .88rem;
+    margin-bottom: 16px;
+  }
+
+  /* ── 입력 필드 ── */
+  label.field-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 5px;
+    margin-top: 14px;
+  }
+  input[type=text], input[type=email], textarea, select {
+    width: 100%;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-family: var(--font-main);
+    font-size: .95rem;
+    color: var(--gray-700);
+    background: var(--white);
+    transition: border-color .2s;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--green-acc);
+    box-shadow: 0 0 0 3px rgba(76,175,80,.12);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── 문항 ── */
+  .axis-section {
+    margin-bottom: 28px;
+  }
+  .axis-header {
+    background: var(--green-dark);
+    color: white;
+    border-radius: 10px 10px 0 0;
+    padding: 14px 18px;
+  }
+  .axis-header h3 { font-size: 1rem; font-weight: 700; }
+  .axis-header p  { font-size: .82rem; opacity: .8; margin-top: 3px; }
+  .axis-theory    { font-size: .78rem; opacity: .65; font-style: italic; margin-top: 2px; }
+
+  .item-row {
+    border: 1.5px solid var(--gray-300);
+    border-top: none;
+    padding: 16px 18px;
+    background: var(--white);
+    transition: background .15s;
+  }
+  .item-row:last-child { border-radius: 0 0 10px 10px; }
+  .item-row:nth-child(odd) { background: var(--gray-100); }
+
+  .item-no {
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--green-mid);
+    margin-bottom: 4px;
+  }
+  .item-no .rev-badge {
+    background: #FEE2E2;
+    color: var(--red);
+    font-size: .68rem;
+    padding: 1px 6px;
+    border-radius: 99px;
+    margin-left: 5px;
+  }
+  .item-sub {
+    font-size: .75rem;
+    color: var(--green-mid);
+    font-weight: 600;
+    background: var(--green-light);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+    display: inline-block;
+  }
+  .item-text {
+    font-size: .97rem;
+    color: var(--gray-700);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  /* ── 3점 척도 버튼 ── */
+  .rating-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .rating-group input[type=radio] { display: none; }
+  .rating-group label {
+    flex: 1;
+    min-width: 90px;
+    border: 2px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 600;
+    transition: all .18s;
+    background: var(--white);
+    color: var(--gray-500);
+    line-height: 1.4;
+  }
+  .rating-group input[value="3"]:checked + label {
+    border-color: var(--green-acc);
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+  .rating-group input[value="2"]:checked + label {
+    border-color: var(--amber);
+    background: #FFF8E1;
+    color: #92400E;
+  }
+  .rating-group input[value="1"]:checked + label {
+    border-color: var(--red);
+    background: #FEE2E2;
+    color: #991B1B;
+  }
+  .rating-group label:hover {
+    border-color: var(--green-mid);
+    background: var(--green-pale);
+  }
+  .score-num { display: block; font-size: 1.4rem; font-weight: 800; margin-bottom: 2px; }
+
+  .item-comment label.field-label { margin-top: 8px; font-size: .8rem; color: var(--gray-500); }
+  .item-comment textarea { min-height: 50px; font-size: .88rem; }
+
+  /* ── 종합의견 체크 ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media(max-width:560px) { .summary-grid { grid-template-columns: 1fr; } }
+
+  .summary-item {
+    border: 1.5px solid var(--gray-300);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--white);
+  }
+  .summary-item p { font-size: .85rem; color: var(--gray-700); margin-bottom: 10px; line-height: 1.5; }
+  .summary-item strong { color: var(--green-dark); display: block; margin-bottom: 4px; font-size: .9rem; }
+
+  .yn-group { display: flex; gap: 8px; }
+  .yn-group input[type=radio] { display: none; }
+  .yn-group label {
+    flex: 1;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 6px;
+    padding: 7px;
+    text-align: center;
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    transition: all .15s;
+  }
+  .yn-group input[value="yes"]:checked + label { border-color: var(--green-acc); background: var(--green-light); color: var(--green-dark); }
+  .yn-group input[value="no"]:checked + label  { border-color: var(--red); background: #FEE2E2; color: #991B1B; }
+
+  /* ── 제출 버튼 ── */
+  .submit-wrap { text-align: center; margin-top: 28px; }
+  .btn-submit {
+    background: var(--green-dark);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 48px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    font-family: var(--font-main);
+    letter-spacing: -.2px;
+  }
+  .btn-submit:hover { background: var(--green-mid); }
+  .btn-submit:active { transform: scale(.97); }
+  .btn-submit:disabled { background: var(--gray-300); cursor: not-allowed; }
+
+  /* ── 완료 화면 ── */
+  #done-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+  #done-screen .done-emoji { font-size: 4rem; margin-bottom: 20px; }
+  #done-screen h2 { font-size: 1.5rem; font-weight: 700; color: var(--green-dark); margin-bottom: 12px; }
+  #done-screen p  { color: var(--gray-500); font-size: .95rem; }
+
+  /* ── 스크롤 힌트 ── */
+  .required-star { color: var(--red); margin-left: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:520px) { .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header class="site-header">
+  <span class="emoji">🌿</span>
+  <h1>HTICA 내용타당도 전문가 평정</h1>
+  <p>원예치료 내담자 초기 사정 척도 (CVR 검증)</p>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <p class="progress-label" id="progressLabel">응답 진행률 0%</p>
+</header>
+
+<div class="container">
+
+<!-- 완료 화면 -->
+<div id="done-screen">
+  <div class="done-emoji">🌸</div>
+  <h2>평정이 완료되었습니다!</h2>
+  <p>소중한 의견을 주셔서 감사합니다.<br>
+  결과는 연구자에게 자동으로 전송됩니다.<br><br>
+  문의: 박진우 010-3491-0013</p>
+</div>
+
+<!-- 메인 폼 -->
+<form id="mainForm">
+
+<!-- 1. 전문가 정보 -->
+<div class="card">
+  <div class="card-title"><span class="badge">기본 정보</span> 전문가 정보 입력</div>
+  <div class="info-box">
+    <strong>평정 목적:</strong> 본 평정지는 원예치료 내담자 초기 사정 척도(HTICA)의 내용타당도(CVR)를 검증하기 위한 도구입니다.<br>
+    각 문항이 해당 구인(축)을 측정하는 데 <strong>필수적인지</strong> 3점 척도로 평정해 주십시오. 소요 시간: 약 30~40분
+  </div>
+  <div class="warn-box">⚠️ 다른 전문가와 상의하지 않고 <strong>독립적으로</strong> 작성해 주십시오. (CVR 검증 원칙)</div>
+
+  <div class="grid-2">
+    <div>
+      <label class="field-label">성명 <span class="required-star">*</span></label>
+      <input type="text" name="name" placeholder="홍길동" required>
+    </div>
+    <div>
+      <label class="field-label">소속 기관 <span class="required-star">*</span></label>
+      <input type="text" name="org" placeholder="○○대학교 / ○○센터" required>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label class="field-label">전공 분야 <span class="required-star">*</span></label>
+      <input type="text" name="major" placeholder="원예치료 / 임상심리 / 특수교육 등" required>
+    </div>
+    <div>
+      <label class="field-label">관련 경력 <span class="required-star">*</span></label>
+      <input type="text" name="career" placeholder="예: 원예치료 8년, 대학 강의 3년" required>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label class="field-label">이메일</label>
+      <input type="email" name="email" placeholder="example@email.com">
+    </div>
+    <div>
+      <label class="field-label">작성일 <span class="required-star">*</span></label>
+      <input type="text" name="date" id="dateField" required>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 평정 기준 안내 -->
+<div class="card">
+  <div class="card-title"><span class="badge">평정 기준</span> 3점 척도 안내</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+    <div style="background:var(--green-light);border:2px solid var(--green-acc);border-radius:10px;padding:16px 10px;">
+      <div style="font-size:2rem;font-weight:800;color:var(--green-dark);">3</div>
+      <div style="font-weight:700;color:var(--green-dark);margin:4px 0;">필수적이다</div>
+      <div style="font-size:.8rem;color:var(--gray-500);">이 구인 측정에 반드시 필요한 문항</div>
+    </div>
+    <div style="background:#FFF8E1;border:2px solid var(--amber);border-radius:10px;padding:16px 10px;">
+      <div style="font-size:2rem;font-weight:800;color:#92400E;">2</div>
+      <div style="font-weight:700;color:#92400E;margin:4px 0;">유용하지만<br>필수는 아니다</div>
+      <div style="font-size:.8rem;color:var(--gray-500);">있으면 좋지만 없어도 됨</div>
+    </div>
+    <div style="background:#FEE2E2;border:2px solid var(--red);border-radius:10px;padding:16px 10px;">
+      <div style="font-size:2rem;font-weight:800;color:#991B1B;">1</div>
+      <div style="font-weight:700;color:#991B1B;margin:4px 0;">불필요하다</div>
+      <div style="font-size:.8rem;color:var(--gray-500);">구인과 무관하거나 제거 필요</div>
+    </div>
+  </div>
+  <p style="margin-top:14px;font-size:.85rem;color:var(--gray-500);text-align:center;">
+    전문가 10명 기준: CVR ≥ 0.62인 문항만 최종 채택 (Wilson et al., 2012)
+  </p>
+</div>
+
+<!-- 3. 문항 평정 (4축) -->
+<div id="items-section"></div>
+
+<!-- 4. 전체 종합 의견 -->
+<div class="card">
+  <div class="card-title"><span class="badge">종합 의견</span> 도구 전반 평가</div>
+
+  <div class="summary-grid">
+    <div class="summary-item">
+      <strong>도구의 전반적 타당성</strong>
+      <p>HTICA가 원예치료 내담자 초기 사정 목적에 부합하는가?</p>
+      <div class="yn-group">
+        <input type="radio" name="q_validity" id="v_yes" value="yes">
+        <label for="v_yes">✅ 부합한다</label>
+        <input type="radio" name="q_validity" id="v_no" value="no">
+        <label for="v_no">❌ 부합하지 않는다</label>
+      </div>
+    </div>
+    <div class="summary-item">
+      <strong>이론적 근거의 적절성</strong>
+      <p>PE Fit 이론 및 4개 보강 이론이 각 축과 적절히 연결되는가?</p>
+      <div class="yn-group">
+        <input type="radio" name="q_theory" id="t_yes" value="yes">
+        <label for="t_yes">✅ 적절하다</label>
+        <input type="radio" name="q_theory" id="t_no" value="no">
+        <label for="t_no">❌ 보완 필요</label>
+      </div>
+    </div>
+    <div class="summary-item">
+      <strong>문항 수의 적절성</strong>
+      <p>26문항이 초기 사정 도구로서 적절한 분량인가?</p>
+      <div class="yn-group">
+        <input type="radio" name="q_count" id="c_yes" value="yes">
+        <label for="c_yes">✅ 적절하다</label>
+        <input type="radio" name="q_count" id="c_no" value="no">
+        <label for="c_no">❌ 조정 필요</label>
+      </div>
+    </div>
+    <div class="summary-item">
+      <strong>현장 적용 가능성</strong>
+      <p>원예치료 현장에서 실제로 사용 가능한 도구인가?</p>
+      <div class="yn-group">
+        <input type="radio" name="q_field" id="f_yes" value="yes">
+        <label for="f_yes">✅ 가능하다</label>
+        <input type="radio" name="q_field" id="f_no" value="no">
+        <label for="f_no">❌ 수정 필요</label>
+      </div>
+    </div>
+  </div>
+
+  <label class="field-label">문항 수정 제안 (번호와 수정 내용을 구체적으로)</label>
+  <textarea name="suggestion" placeholder="예) 11번 문항 — '정성껏 돌보느냐'를 '꾸준히 돌보느냐'로 수정 제안"></textarea>
+
+  <label class="field-label">기타 자유 의견</label>
+  <textarea name="freeComment" placeholder="도구 개선을 위한 의견을 자유롭게 작성해 주십시오."></textarea>
+</div>
+
+<div class="submit-wrap">
+  <button type="submit" class="btn-submit" id="submitBtn">📨 평정 결과 제출하기</button>
+  <p style="margin-top:12px;font-size:.82rem;color:var(--gray-500);">제출 후에는 수정이 어렵습니다. 모든 문항을 확인 후 제출해 주세요.</p>
+</div>
+
+</form>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// Firebase 설정 (pjw-cert 프로젝트)
+const firebaseConfig = {
+  apiKey: "AIzaSyA40OooHSHAyCc-kwps50pDJ504f92hxfo",
+  authDomain: "pjw-cert.firebaseapp.com",
+  projectId: "pjw-cert",
+  storageBucket: "pjw-cert.appspot.com",
+  messagingSenderId: "908322816052",
+  appId: "1:908322816052:web:placeholder"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ── 문항 데이터 ──
+const ITEMS = [
+  {no:1, axis:'S', sub:'시각', rev:false, text:'다양한 색깔의 꽃과 식물이 있는 공간에 있으면 기분이 좋아진다.'},
+  {no:2, axis:'S', sub:'시각', rev:false, text:'초록빛 잎이 무성한 풍경을 바라보면 마음이 편안해진다.'},
+  {no:3, axis:'S', sub:'청각', rev:false, text:'바람에 나뭇잎이 흔들리는 소리를 들으면 마음이 차분해진다.'},
+  {no:4, axis:'S', sub:'청각', rev:false, text:'물 주는 소리나 자연의 소리가 나를 편안하게 만든다.'},
+  {no:5, axis:'S', sub:'후각', rev:false, text:'흙냄새나 풀냄새를 맡으면 기분이 좋아진다.'},
+  {no:6, axis:'S', sub:'후각', rev:false, text:'꽃이나 허브의 향기가 나를 기분 좋게 한다.'},
+  {no:7, axis:'S', sub:'촉각', rev:false, text:'흙을 손으로 직접 만지는 감촉이 좋다.'},
+  {no:8, axis:'S', sub:'촉각', rev:false, text:'식물의 잎이나 줄기를 손으로 만질 때 편안함을 느낀다.'},
+  {no:9, axis:'S', sub:'역채점', rev:true, text:'자연의 냄새나 흙냄새가 불편하게 느껴진다.'},
+  {no:10,axis:'S', sub:'역채점', rev:true, text:'식물을 직접 만지는 것이 내키지 않는 편이다.'},
+  {no:11,axis:'A', sub:'내적통제', rev:false, text:'식물이 잘 자라는 것은 내가 얼마나 정성껏 돌보느냐에 달려 있다고 생각한다.'},
+  {no:12,axis:'A', sub:'내적통제', rev:false, text:'원예 활동에서 어떤 방법을 선택하느냐에 따라 결과가 달라질 수 있다고 믿는다.'},
+  {no:13,axis:'A', sub:'외적통제', rev:true, text:'식물이 잘 자라고 못 자라는 것은 타고난 환경이나 운에 달려 있다고 생각한다.'},
+  {no:14,axis:'A', sub:'외적통제', rev:true, text:'원예 활동에서 결과가 좋지 않으면 대부분 상황 탓이라고 생각하는 편이다.'},
+  {no:15,axis:'A', sub:'통제신념', rev:false, text:'원예 활동에서 내가 어떻게 하느냐에 따라 식물의 상태가 달라진다고 생각한다.'},
+  {no:16,axis:'R', sub:'집단지향', rev:false, text:'다른 사람들과 함께 식물을 가꾸는 활동이 좋다.'},
+  {no:17,axis:'R', sub:'집단지향', rev:false, text:'원예 활동 중 다른 참여자와 이야기를 나누는 시간이 즐겁다.'},
+  {no:18,axis:'R', sub:'집단지향', rev:false, text:'내가 키운 식물이나 작품을 다른 사람과 나누고 싶은 마음이 든다.'},
+  {no:19,axis:'R', sub:'개인지향', rev:true, text:'혼자 조용히 식물을 돌보는 시간이 더 편안하다.'},
+  {no:20,axis:'R', sub:'개인지향', rev:true, text:'원예 활동은 다른 사람 없이 혼자 할 때 더 집중이 잘 된다.'},
+  {no:21,axis:'C', sub:'변화효능감', rev:false, text:'원예 활동을 통해 나는 지금보다 달라질 수 있다고 생각한다.'},
+  {no:22,axis:'C', sub:'변화효능감', rev:false, text:'나는 원예치료를 통해 나의 생활 방식을 변화시킬 수 있다고 생각한다.'},
+  {no:23,axis:'C', sub:'시도의지', rev:false, text:'원예치료에서 한 번도 해보지 않은 새로운 활동에 도전해보고 싶다.'},
+  {no:24,axis:'C', sub:'시도의지', rev:false, text:'익숙하지 않은 식물이나 방법이라도 시도해볼 마음이 있다.'},
+  {no:25,axis:'C', sub:'변화동기', rev:false, text:'지금의 나에게는 변화와 새로운 시도가 필요하다고 느낀다.'},
+  {no:26,axis:'C', sub:'역채점', rev:true, text:'지금 방식 그대로가 나에게 가장 잘 맞는다고 생각한다.'},
+];
+
+const AXIS_DEF = {
+  S:{name:'S축 — 감각 환경 적합성', def:'시각·청각·후각·촉각의 자연 감각 자극에 대한 반응 및 선호도', theory:'Kaplan 주의회복이론 (ART, 1995)'},
+  A:{name:'A축 — 통제 환경 적합성', def:'원예치료 결과에 대한 내적/외적 통제소재 신념', theory:'Rotter 통제소재 이론 (1966)'},
+  R:{name:'R축 — 사회 환경 적합성', def:'집단 vs 개인 원예치료 환경에 대한 선호도', theory:'Yalom 집단치료 이론 (1995)'},
+  C:{name:'C축 — 변화 환경 적합성', def:'원예치료를 통한 변화에 대한 자기효능감 및 시도 의지', theory:'Prochaska 변화단계 모델 (1992)'},
+};
+
+// ── 문항 렌더링 ──
+const section = document.getElementById('items-section');
+['S','A','R','C'].forEach(ax => {
+  const axItems = ITEMS.filter(i => i.axis === ax);
+  const def = AXIS_DEF[ax];
+  const wrap = document.createElement('div');
+  wrap.className = 'axis-section';
+  wrap.innerHTML = `
+    <div class="axis-header">
+      <h3>${def.name}</h3>
+      <p>측정 구인: ${def.def}</p>
+      <p class="axis-theory">이론적 근거: ${def.theory}</p>
+    </div>
+    ${axItems.map(item => `
+      <div class="item-row">
+        <div class="item-no">
+          문항 ${item.no}
+          ${item.rev ? '<span class="rev-badge">★역채점</span>' : ''}
+        </div>
+        <div class="item-text">
+          <span class="item-sub">${item.sub}</span>${item.text}
+        </div>
+        <div class="rating-group">
+          <input type="radio" name="item_${item.no}" id="r${item.no}_3" value="3" required>
+          <label for="r${item.no}_3"><span class="score-num">3</span>필수적이다</label>
+          <input type="radio" name="item_${item.no}" id="r${item.no}_2" value="2">
+          <label for="r${item.no}_2"><span class="score-num">2</span>유용하지만<br>필수는 아님</label>
+          <input type="radio" name="item_${item.no}" id="r${item.no}_1" value="1">
+          <label for="r${item.no}_1"><span class="score-num">1</span>불필요하다</label>
+        </div>
+        <div class="item-comment">
+          <label class="field-label">의견 / 수정 제안 (선택)</label>
+          <textarea name="comment_${item.no}" placeholder="이 문항에 대한 의견을 남겨주세요."></textarea>
+        </div>
+      </div>
+    `).join('')}
+  `;
+  section.appendChild(wrap);
+});
+
+// ── 오늘 날짜 자동 입력 ──
+const today = new Date();
+document.getElementById('dateField').value =
+  `${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일`;
+
+// ── 진행률 업데이트 ──
+function updateProgress() {
+  const radios = document.querySelectorAll('input[type=radio][name^="item_"]');
+  const total = 26;
+  const answered = new Set([...radios].filter(r=>r.checked).map(r=>r.name)).size;
+  const pct = Math.round(answered/total*100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `문항 응답 진행률 ${pct}% (${answered}/${total})`;
+}
+document.addEventListener('change', updateProgress);
+
+// ── 제출 ──
+document.getElementById('mainForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '제출 중...';
+
+  const fd = new FormData(e.target);
+  const ratings = {};
+  const comments = {};
+  ITEMS.forEach(item => {
+    ratings[`item_${item.no}`] = fd.get(`item_${item.no}`) || '';
+    comments[`comment_${item.no}`] = fd.get(`comment_${item.no}`) || '';
+  });
+
+  const data = {
+    name: fd.get('name'),
+    org: fd.get('org'),
+    major: fd.get('major'),
+    career: fd.get('career'),
+    email: fd.get('email'),
+    date: fd.get('date'),
+    ratings,
+    comments,
+    summary: {
+      validity: fd.get('q_validity') || '',
+      theory: fd.get('q_theory') || '',
+      count: fd.get('q_count') || '',
+      field: fd.get('q_field') || '',
+    },
+    suggestion: fd.get('suggestion') || '',
+    freeComment: fd.get('freeComment') || '',
+    submittedAt: serverTimestamp(),
+  };
+
+  try {
+    await addDoc(collection(db, 'htica_cvr_ratings'), data);
+    document.getElementById('mainForm').style.display = 'none';
+    document.getElementById('done-screen').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  } catch(err) {
+    console.error(err);
+    alert('제출 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.\n오류: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = '📨 평정 결과 제출하기';
+  }
+});
+</script>
+</body>
+</html>
