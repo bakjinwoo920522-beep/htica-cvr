@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTICA 원예치료 성향 검사</title>
+<style>
+  :root {
+    --green-dark:  #1E3A2F;
+    --green-mid:   #2D5A45;
+    --green-light: #E8F5E9;
+    --green-pale:  #F4FAF5;
+    --green-acc:   #4CAF50;
+    --amber:       #F59E0B;
+    --red:         #EF4444;
+    --gray-100:    #F5F5F5;
+    --gray-300:    #D1D5DB;
+    --gray-500:    #6B7280;
+    --gray-700:    #374151;
+    --white:       #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--green-pale);
+    color: var(--gray-700);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* 헤더 */
+  .header {
+    background: var(--green-dark);
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .header .emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
+  .header h1 { font-size: 1.2rem; font-weight: 700; }
+  .header p  { font-size: .82rem; opacity: .75; margin-top: 3px; }
+  .progress-wrap { background: rgba(255,255,255,.2); height: 5px; margin-top: 12px; border-radius: 99px; overflow: hidden; }
+  .progress-bar  { height: 100%; background: var(--green-acc); border-radius: 99px; transition: width .4s; width: 0%; }
+  .progress-label { font-size: .72rem; opacity: .65; margin-top: 3px; }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* 카드 */
+  .card {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.07);
+    padding: 24px 20px;
+    margin-bottom: 18px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--green-light);
+  }
+
+  /* 안내 */
+  .info-box {
+    background: var(--green-light);
+    border-left: 4px solid var(--green-acc);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    font-size: .9rem;
+    margin-bottom: 14px;
+  }
+
+  /* 입력 */
+  label.field-label {
+    display: block;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 5px;
+    margin-top: 12px;
+  }
+  input[type=text], input[type=date], select {
+    width: 100%;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: .95rem;
+    color: var(--gray-700);
+    outline: none;
+    transition: border-color .2s;
+    background: var(--white);
+  }
+  input:focus, select:focus { border-color: var(--green-acc); box-shadow: 0 0 0 3px rgba(76,175,80,.12); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:480px) { .grid-2 { grid-template-columns: 1fr; } }
+  .required-star { color: var(--red); }
+
+  /* 문항 */
+  .item-block {
+    border: 1.5px solid var(--gray-300);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    background: var(--white);
+    transition: border-color .2s;
+  }
+  .item-block.answered { border-color: var(--green-acc); background: var(--green-pale); }
+  .item-no { font-size: .75rem; font-weight: 700; color: var(--green-mid); margin-bottom: 5px; }
+  .item-text { font-size: .97rem; color: var(--gray-700); margin-bottom: 12px; line-height: 1.6; }
+
+  /* 5점 척도 버튼 */
+  .scale-group { display: flex; gap: 6px; }
+  .scale-group input[type=radio] { display: none; }
+  .scale-group label {
+    flex: 1;
+    border: 2px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    transition: all .15s;
+    line-height: 1.4;
+    background: var(--white);
+  }
+  .scale-group input:checked + label {
+    border-color: var(--green-acc);
+    background: var(--green-light);
+    color: var(--green-dark);
+  }
+  .scale-group label:hover { border-color: var(--green-mid); background: var(--green-pale); }
+  .scale-num { display: block; font-size: 1.2rem; font-weight: 800; margin-bottom: 2px; }
+  .scale-labels { display: flex; justify-content: space-between; margin-top: 4px; font-size: .7rem; color: var(--gray-500); }
+
+  /* 제출 */
+  .submit-wrap { text-align: center; margin-top: 24px; }
+  .btn-submit {
+    background: var(--green-dark);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 44px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .2s, transform .1s;
+  }
+  .btn-submit:hover { background: var(--green-mid); }
+  .btn-submit:active { transform: scale(.97); }
+  .btn-submit:disabled { background: var(--gray-300); cursor: not-allowed; }
+
+  /* 완료 화면 */
+  #done-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+    background: var(--white);
+    border-radius: 16px;
+    margin-top: 24px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.07);
+  }
+  #done-screen .done-emoji { font-size: 4rem; margin-bottom: 16px; }
+  #done-screen h2 { font-size: 1.4rem; font-weight: 700; color: var(--green-dark); margin-bottom: 10px; }
+  #done-screen p  { color: var(--gray-500); font-size: .92rem; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <span class="emoji">🌿</span>
+  <h1>원예치료 내담자 성향 검사 (HTICA)</h1>
+  <p>박진우원예치료센터 · 한국원예치유연구소(KHHRI)</p>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <p class="progress-label" id="progressLabel">응답 진행률 0% (0/26)</p>
+</header>
+
+<div class="container">
+
+<!-- 완료 화면 -->
+<div id="done-screen">
+  <div class="done-emoji">🌸</div>
+  <h2>검사가 완료되었습니다!</h2>
+  <p>소중한 응답 감사드립니다.<br>
+  결과는 담당 치료사가 확인 후<br>
+  프로그램 안내 시 활용됩니다.<br><br>
+  <strong style="color:var(--green-dark);">박진우원예치료센터</strong><br>
+  식물이 건네는 위로, 과학이 설계하는 회복</p>
+</div>
+
+<!-- 메인 폼 -->
+<form id="mainForm">
+
+<!-- 기본 정보 -->
+<div class="card">
+  <div class="card-title">기본 정보</div>
+  <div class="info-box">
+    이 검사는 선생님께 가장 잘 맞는 원예치료 프로그램을 찾기 위한 것입니다.<br>
+    정답이 없으니 솔직하게 답해 주세요. <strong>소요 시간: 약 5~10분</strong>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label class="field-label">성명 <span class="required-star">*</span></label>
+      <input type="text" name="name" placeholder="홍길동" required>
+    </div>
+    <div>
+      <label class="field-label">생년월일 <span class="required-star">*</span></label>
+      <input type="date" name="birth" required>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label class="field-label">성별 <span class="required-star">*</span></label>
+      <select name="gender" required>
+        <option value="">선택하세요</option>
+        <option value="male">남성</option>
+        <option value="female">여성</option>
+        <option value="other">기타</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">검사일</label>
+      <input type="date" name="testDate" id="testDateField">
+    </div>
+  </div>
+  <div>
+    <label class="field-label">담당 치료사</label>
+    <input type="text" name="therapist" placeholder="담당 선생님 성함">
+  </div>
+</div>
+
+<!-- 작성 안내 -->
+<div class="card">
+  <div class="card-title">응답 방법</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;margin-bottom:10px;">
+    <div style="background:#FEE2E2;border-radius:8px;padding:10px 4px;">
+      <div style="font-size:1.3rem;font-weight:800;color:#991B1B;">1</div>
+      <div style="font-size:.72rem;color:#991B1B;margin-top:2px;">전혀<br>그렇지<br>않다</div>
+    </div>
+    <div style="background:#FFF8E1;border-radius:8px;padding:10px 4px;">
+      <div style="font-size:1.3rem;font-weight:800;color:#92400E;">2</div>
+      <div style="font-size:.72rem;color:#92400E;margin-top:2px;">그렇지<br>않다</div>
+    </div>
+    <div style="background:var(--gray-100);border-radius:8px;padding:10px 4px;">
+      <div style="font-size:1.3rem;font-weight:800;color:var(--gray-700);">3</div>
+      <div style="font-size:.72rem;color:var(--gray-500);margin-top:2px;">보통<br>이다</div>
+    </div>
+    <div style="background:#E8F5E9;border-radius:8px;padding:10px 4px;">
+      <div style="font-size:1.3rem;font-weight:800;color:#2D5A45;">4</div>
+      <div style="font-size:.72rem;color:#2D5A45;margin-top:2px;">그렇다</div>
+    </div>
+    <div style="background:#C8E6C9;border-radius:8px;padding:10px 4px;">
+      <div style="font-size:1.3rem;font-weight:800;color:#1B5E20;">5</div>
+      <div style="font-size:.72rem;color:#1B5E20;margin-top:2px;">매우<br>그렇다</div>
+    </div>
+  </div>
+  <p style="font-size:.82rem;color:var(--gray-500);text-align:center;">각 문항을 읽고 자신에게 해당하는 번호를 눌러주세요</p>
+</div>
+
+<!-- 문항 -->
+<div id="items-section"></div>
+
+<div class="submit-wrap">
+  <button type="submit" class="btn-submit" id="submitBtn">🌱 검사 제출하기</button>
+  <p style="margin-top:10px;font-size:.8rem;color:var(--gray-500);">모든 문항에 응답한 후 제출해 주세요.</p>
+</div>
+
+</form>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA40OooHSHAyCc-kwps50pDJ504f92hxfo",
+  authDomain: "pjw-cert.firebaseapp.com",
+  projectId: "pjw-cert",
+  storageBucket: "pjw-cert.appspot.com",
+  messagingSenderId: "908322816052",
+  appId: "1:908322816052:web:placeholder"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ── 혼합 배열 문항 (설문지 순서) ──
+const SURVEY = [
+  {q:1,  no:1,  axis:'S', text:'다양한 색깔의 꽃과 식물이 있는 공간에 있으면 기분이 좋아진다.'},
+  {q:2,  no:11, axis:'A', text:'식물이 잘 자라는 것은 내가 얼마나 정성껏 돌보느냐에 달려 있다고 생각한다.'},
+  {q:3,  no:16, axis:'R', text:'다른 사람들과 함께 식물을 가꾸는 활동이 좋다.'},
+  {q:4,  no:21, axis:'C', text:'원예 활동을 통해 나는 지금보다 달라질 수 있다고 생각한다.'},
+  {q:5,  no:2,  axis:'S', text:'초록빛 잎이 무성한 풍경을 바라보면 마음이 편안해진다.'},
+  {q:6,  no:12, axis:'A', text:'원예 활동에서 어떤 방법을 선택하느냐에 따라 결과가 달라질 수 있다고 믿는다.'},
+  {q:7,  no:17, axis:'R', text:'원예 활동 중 다른 참여자와 이야기를 나누는 시간이 즐겁다.'},
+  {q:8,  no:22, axis:'C', text:'나는 원예치료를 통해 나의 생활 방식을 변화시킬 수 있다고 생각한다.'},
+  {q:9,  no:3,  axis:'S', text:'바람에 나뭇잎이 흔들리는 소리를 들으면 마음이 차분해진다.'},
+  {q:10, no:13, axis:'A', rev:true, text:'식물이 잘 자라고 못 자라는 것은 타고난 환경이나 운에 달려 있다고 생각한다.'},
+  {q:11, no:18, axis:'R', text:'내가 키운 식물이나 작품을 다른 사람과 나누고 싶은 마음이 든다.'},
+  {q:12, no:23, axis:'C', text:'원예치료에서 한 번도 해보지 않은 새로운 활동에 도전해보고 싶다.'},
+  {q:13, no:4,  axis:'S', text:'물 주는 소리나 자연의 소리가 나를 편안하게 만든다.'},
+  {q:14, no:14, axis:'A', rev:true, text:'원예 활동에서 결과가 좋지 않으면 대부분 상황 탓이라고 생각하는 편이다.'},
+  {q:15, no:19, axis:'R', rev:true, text:'혼자 조용히 식물을 돌보는 시간이 더 편안하다.'},
+  {q:16, no:24, axis:'C', text:'익숙하지 않은 식물이나 방법이라도 시도해볼 마음이 있다.'},
+  {q:17, no:5,  axis:'S', text:'흙냄새나 풀냄새를 맡으면 기분이 좋아진다.'},
+  {q:18, no:15, axis:'A', text:'원예 활동에서 내가 어떻게 하느냐에 따라 식물의 상태가 달라진다고 생각한다.'},
+  {q:19, no:20, axis:'R', rev:true, text:'원예 활동은 다른 사람 없이 혼자 할 때 더 집중이 잘 된다.'},
+  {q:20, no:25, axis:'C', text:'지금의 나에게는 변화와 새로운 시도가 필요하다고 느낀다.'},
+  {q:21, no:6,  axis:'S', text:'꽃이나 허브의 향기가 나를 기분 좋게 한다.'},
+  {q:22, no:26, axis:'C', rev:true, text:'지금 방식 그대로가 나에게 가장 잘 맞는다고 생각한다.'},
+  {q:23, no:7,  axis:'S', text:'흙을 손으로 직접 만지는 감촉이 좋다.'},
+  {q:24, no:8,  axis:'S', text:'식물의 잎이나 줄기를 손으로 만질 때 편안함을 느낀다.'},
+  {q:25, no:9,  axis:'S', rev:true, text:'자연의 냄새나 흙냄새가 불편하게 느껴진다.'},
+  {q:26, no:10, axis:'S', rev:true, text:'식물을 직접 만지는 것이 내키지 않는 편이다.'},
+];
+
+const SCALE = ['전혀\n그렇지\n않다', '그렇지\n않다', '보통\n이다', '그렇다', '매우\n그렇다'];
+
+// 문항 렌더링
+const section = document.getElementById('items-section');
+SURVEY.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'item-block';
+  div.id = `block_${item.q}`;
+  div.innerHTML = `
+    <div class="item-no">문항 ${item.q}</div>
+    <div class="item-text">${item.text}</div>
+    <div class="scale-group">
+      ${[1,2,3,4,5].map(v => `
+        <input type="radio" name="q${item.q}" id="q${item.q}_${v}" value="${v}" required>
+        <label for="q${item.q}_${v}">
+          <span class="scale-num">${v}</span>
+          <span style="font-size:.68rem;color:inherit;">${SCALE[v-1].replace(/\n/g,'<br>')}</span>
+        </label>
+      `).join('')}
+    </div>
+  `;
+  section.appendChild(div);
+});
+
+// 오늘 날짜
+const today = new Date();
+const yyyy = today.getFullYear();
+const mm = String(today.getMonth()+1).padStart(2,'0');
+const dd = String(today.getDate()).padStart(2,'0');
+document.getElementById('testDateField').value = `${yyyy}-${mm}-${dd}`;
+
+// 진행률
+function updateProgress() {
+  const answered = new Set(
+    [...document.querySelectorAll('input[type=radio]:checked')]
+      .map(r => r.name)
+  ).size;
+  const pct = Math.round(answered/26*100);
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `응답 진행률 ${pct}% (${answered}/26)`;
+  // 답한 문항 강조
+  SURVEY.forEach(item => {
+    const checked = document.querySelector(`input[name=q${item.q}]:checked`);
+    document.getElementById(`block_${item.q}`)
+      .classList.toggle('answered', !!checked);
+  });
+}
+document.addEventListener('change', updateProgress);
+
+// 채점 함수
+function calcScores(ratings) {
+  const revItems = [9,10,13,14,19,20,26]; // 원본 번호 기준
+  const scored = {};
+  SURVEY.forEach(item => {
+    let val = parseInt(ratings[`q${item.q}`] || 0);
+    if(item.rev) val = 6 - val;
+    scored[item.no] = val;
+  });
+  const S = [1,2,3,4,5,6,7,8,9,10].reduce((s,n) => s+(scored[n]||0), 0);
+  const A = [11,12,13,14,15].reduce((s,n) => s+(scored[n]||0), 0);
+  const R = [16,17,18,19,20].reduce((s,n) => s+(scored[n]||0), 0);
+  const CC = [21,22,23,24,25,26].reduce((s,n) => s+(scored[n]||0), 0);
+  const Sstd = Math.round(S/50*100);
+  const Astd = Math.round(A/25*100);
+  const Rstd = Math.round(R/25*100);
+  const Cstd = Math.round(CC/30*100);
+  const type =
+    (Sstd>=50?'S':'s') +
+    (Astd>=50?'A':'a') +
+    (Rstd>=50?'R':'r') +
+    (Cstd>=50?'C':'c');
+  return { S, A, R, C:CC, Sstd, Astd, Rstd, Cstd, type };
+}
+
+// 제출
+document.getElementById('mainForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '제출 중...';
+
+  const fd = new FormData(e.target);
+  const ratings = {};
+  SURVEY.forEach(item => { ratings[`q${item.q}`] = fd.get(`q${item.q}`) || ''; });
+
+  const scores = calcScores(ratings);
+
+  const data = {
+    name: fd.get('name'),
+    birth: fd.get('birth'),
+    gender: fd.get('gender'),
+    testDate: fd.get('testDate'),
+    therapist: fd.get('therapist') || '',
+    ratings,
+    scores,
+    submittedAt: serverTimestamp(),
+    version: 'HTICA_v3.3',
+    type: 'client_survey',
+  };
+
+  try {
+    await addDoc(collection(db, 'htica_client_results'), data);
+    document.getElementById('mainForm').style.display = 'none';
+    document.getElementById('done-screen').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  } catch(err) {
+    alert('제출 오류: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = '🌱 검사 제출하기';
+  }
+});
+</script>
+</body>
+</html>
