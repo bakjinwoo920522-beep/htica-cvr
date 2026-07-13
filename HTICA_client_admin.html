@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTICA 내담자 결과 관리</title>
+<style>
+  :root {
+    --gd: #1E3A2F; --gm: #2D5A45; --gl: #E8F5E9; --gp: #F4FAF5;
+    --ga: #4CAF50; --g100: #F5F5F5; --g300: #D1D5DB;
+    --g500: #6B7280; --g700: #374151; --wh: #FFFFFF;
+    --red: #EF4444; --amb: #F59E0B; --blu: #3B82F6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--gp); color: var(--g700); font-size: 14px; }
+
+  .header { background: var(--gd); color: white; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .header h1 { font-size: 1.1rem; font-weight: 700; }
+  .header p  { font-size: .78rem; opacity: .7; margin-top: 2px; }
+  .btn-sm { background: var(--ga); color: white; border: none; border-radius: 7px; padding: 8px 16px; font-size: .84rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-sm:hover { background: #388E3C; }
+  .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,.4); border-radius: 7px; padding: 7px 14px; font-size: .84rem; cursor: pointer; font-family: inherit; }
+  .btn-outline:hover { background: rgba(255,255,255,.1); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* 요약 카드 */
+  .summary { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 20px; }
+  @media(max-width:700px){ .summary { grid-template-columns: repeat(2,1fr); } }
+  .scard { background: var(--wh); border-radius: 10px; padding: 14px 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .scard .n { font-size: 1.8rem; font-weight: 800; color: var(--gd); }
+  .scard .l { font-size: .75rem; color: var(--g500); margin-top: 3px; }
+
+  /* 필터 */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .filter-bar input[type=text] { border: 1.5px solid var(--g300); border-radius: 7px; padding: 7px 12px; font-family: inherit; font-size: .88rem; outline: none; background: var(--wh); }
+  .filter-bar input:focus { border-color: var(--ga); }
+  .chip { padding: 6px 14px; border-radius: 99px; border: 1.5px solid var(--g300); background: var(--wh); font-size: .8rem; font-weight: 600; cursor: pointer; color: var(--g500); transition: all .15s; }
+  .chip.active { border-color: var(--gd); background: var(--gd); color: white; }
+
+  /* 탭 */
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { padding: 8px 16px; border-radius: 7px; border: 2px solid var(--g300); background: var(--wh); cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--g500); font-family: inherit; transition: all .15s; }
+  .tab.active { border-color: var(--gd); background: var(--gd); color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* 카드 */
+  .card { background: var(--wh); border-radius: 12px; box-shadow: 0 1px 5px rgba(0,0,0,.06); padding: 18px; margin-bottom: 14px; }
+  .card-title { font-size: .95rem; font-weight: 700; color: var(--gd); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--gl); }
+
+  /* 테이블 */
+  .tbl { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .tbl th { background: var(--gd); color: white; padding: 9px 10px; text-align: left; font-weight: 600; }
+  .tbl td { padding: 9px 10px; border-bottom: 1px solid var(--g100); vertical-align: middle; }
+  .tbl tr:hover td { background: var(--gp); cursor: pointer; }
+  .tbl tr:last-child td { border-bottom: none; }
+
+  /* 유형 뱃지 */
+  .type-badge { display: inline-block; background: var(--gl); color: var(--gd); font-size: .72rem; font-weight: 800; padding: 3px 8px; border-radius: 5px; letter-spacing: .5px; }
+
+  /* 프로파일 바 */
+  .profile-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .profile-bar-wrap .ax { width: 28px; font-size: .78rem; font-weight: 700; color: var(--gd); flex-shrink: 0; }
+  .profile-bar-wrap .bar-bg { flex: 1; background: var(--g100); border-radius: 99px; height: 12px; position: relative; }
+  .profile-bar-wrap .bar-fill { height: 100%; border-radius: 99px; background: var(--ga); transition: width .4s; }
+  .profile-bar-wrap .bar-line { position: absolute; top: -2px; left: 50%; width: 2px; height: 16px; background: var(--red); border-radius: 1px; }
+  .profile-bar-wrap .score { width: 60px; font-size: .78rem; color: var(--g500); text-align: right; flex-shrink: 0; }
+
+  /* 모달 */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; overflow-y: auto; padding: 20px; }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal { background: var(--wh); border-radius: 14px; max-width: 640px; width: 100%; padding: 24px; margin: auto; position: relative; }
+  .modal-close { position: absolute; top: 14px; right: 14px; background: var(--g100); border: none; border-radius: 50%; width: 30px; height: 30px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal h2 { font-size: 1.1rem; font-weight: 700; color: var(--gd); margin-bottom: 16px; }
+
+  /* 분포 */
+  .dist-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  @media(max-width:500px){ .dist-grid { grid-template-columns: repeat(2,1fr); } }
+  .dist-item { background: var(--gp); border-radius: 8px; padding: 10px; text-align: center; }
+  .dist-item .type-name { font-size: .78rem; font-weight: 700; color: var(--gd); margin-bottom: 4px; }
+  .dist-item .type-count { font-size: 1.4rem; font-weight: 800; color: var(--gd); }
+  .dist-item .type-pct { font-size: .7rem; color: var(--g500); }
+
+  .empty { text-align: center; padding: 40px; color: var(--g500); }
+  .loading { text-align: center; padding: 40px; color: var(--g500); }
+
+  .info-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--gp); border: 1px solid var(--gl); border-radius: 6px; padding: 4px 10px; font-size: .78rem; color: var(--gd); margin: 2px; }
+  .info-chip strong { color: var(--gd); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🌿 HTICA 내담자 결과 관리</h1>
+    <p>박진우원예치료센터 · 한국원예치유연구소(KHHRI)</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-outline" onclick="downloadCSV()">📥 CSV 내보내기</button>
+    <button class="btn-sm" onclick="loadData()">🔄 새로고침</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 요약 카드 -->
+  <div class="summary">
+    <div class="scard"><div class="n" id="totalN">-</div><div class="l">전체 응답</div></div>
+    <div class="scard"><div class="n" id="todayN" style="color:var(--blu)">-</div><div class="l">오늘 응답</div></div>
+    <div class="scard"><div class="n" id="topType" style="font-size:1rem;padding-top:6px">-</div><div class="l">최다 유형</div></div>
+    <div class="scard"><div class="n" id="avgS" style="color:var(--ga)">-</div><div class="l">S축 평균</div></div>
+    <div class="scard"><div class="n" id="avgC" style="color:var(--amb)">-</div><div class="l">C축 평균</div></div>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('list',this)">📋 내담자 목록</button>
+    <button class="tab" onclick="switchTab('profile',this)">📊 유형 분포</button>
+    <button class="tab" onclick="switchTab('axis',this)">📈 축별 평균</button>
+  </div>
+
+  <!-- 탭1: 목록 -->
+  <div id="tab-list" class="tab-content active">
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="이름 검색..." oninput="renderList()">
+        <span style="font-size:.82rem;color:var(--g500);">유형 필터:</span>
+        <button class="chip active" onclick="setTypeFilter('ALL',this)">전체</button>
+        <button class="chip" onclick="setTypeFilter('S',this)">S형</button>
+        <button class="chip" onclick="setTypeFilter('s',this)">s형</button>
+        <button class="chip" onclick="setTypeFilter('R',this)">R형</button>
+        <button class="chip" onclick="setTypeFilter('r',this)">r형</button>
+      </div>
+      <div id="listContainer" class="loading">데이터 불러오는 중...</div>
+    </div>
+  </div>
+
+  <!-- 탭2: 유형 분포 -->
+  <div id="tab-profile" class="tab-content">
+    <div class="card">
+      <div class="card-title">16유형 분포</div>
+      <div id="distContainer" class="loading">데이터 불러오는 중...</div>
+    </div>
+  </div>
+
+  <!-- 탭3: 축별 평균 -->
+  <div id="tab-axis" class="tab-content">
+    <div class="card">
+      <div class="card-title">4축 표준화 점수 평균 (전체 내담자)</div>
+      <div id="axisContainer" class="loading">데이터 불러오는 중...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 상세 모달 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, collection, getDocs, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA40OooHSHAyCc-kwps50pDJ504f92hxfo",
+  authDomain: "pjw-cert.firebaseapp.com",
+  projectId: "pjw-cert",
+  storageBucket: "pjw-cert.appspot.com",
+  messagingSenderId: "908322816052",
+  appId: "1:908322816052:web:placeholder"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const TYPE_NAMES = {
+  SARC:'해바라기형', SARc:'장미형', SArC:'민들레형', SArc:'튤립형',
+  SaRC:'코스모스형', SaRc:'봉숭아형', SarC:'금잔화형', Sarc:'물망초형',
+  sARC:'대나무형', sARc:'편백형', sArC:'소나무형', sArc:'선인장형',
+  saRC:'수선화형', saRc:'라일락형', sarC:'라벤더형', sarc:'이끼형',
+};
+
+let allDocs = [];
+let typeFilter = 'ALL';
+
+window.loadData = async function() {
+  try {
+    const snap = await getDocs(query(collection(db, 'htica_client_results')));
+    allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderAll();
+  } catch(e) {
+    document.getElementById('listContainer').innerHTML =
+      `<div class="empty">⚠️ 불러오기 실패<br><small>${e.message}</small></div>`;
+  }
+};
+
+function renderAll() {
+  updateSummary();
+  renderList();
+  renderDist();
+  renderAxis();
+}
+
+function updateSummary() {
+  const n = allDocs.length;
+  document.getElementById('totalN').textContent = n;
+
+  const today = new Date().toISOString().slice(0,10);
+  const todayN = allDocs.filter(d => {
+    const dt = d.submittedAt?.toDate?.()?.toISOString().slice(0,10) || d.testDate || '';
+    return dt === today;
+  }).length;
+  document.getElementById('todayN').textContent = todayN;
+
+  if(n === 0) { document.getElementById('topType').textContent = '-'; return; }
+
+  const typeCnt = {};
+  allDocs.forEach(d => { const t = d.scores?.type || '?'; typeCnt[t] = (typeCnt[t]||0)+1; });
+  const top = Object.entries(typeCnt).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('topType').textContent = top ? `${top[0]} (${top[1]}명)` : '-';
+
+  const avgS = Math.round(allDocs.reduce((s,d)=>s+(d.scores?.Sstd||0),0)/n);
+  const avgC = Math.round(allDocs.reduce((s,d)=>s+(d.scores?.Cstd||0),0)/n);
+  document.getElementById('avgS').textContent = avgS;
+  document.getElementById('avgC').textContent = avgC;
+}
+
+window.renderList = function() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let data = allDocs.filter(d => {
+    const nameOk = !search || (d.name||'').toLowerCase().includes(search);
+    const typeOk = typeFilter === 'ALL' || (d.scores?.type||'').includes(typeFilter);
+    return nameOk && typeOk;
+  });
+  data = data.sort((a,b) => {
+    const ta = a.submittedAt?.toDate?.()?.getTime() || 0;
+    const tb = b.submittedAt?.toDate?.()?.getTime() || 0;
+    return tb - ta;
+  });
+
+  const el = document.getElementById('listContainer');
+  if(data.length === 0) { el.innerHTML = '<div class="empty">📭 해당하는 내담자가 없어요.</div>'; return; }
+
+  el.innerHTML = `<table class="tbl">
+    <thead><tr>
+      <th>이름</th><th>생년월일</th><th>유형</th>
+      <th>S</th><th>A</th><th>R</th><th>C</th>
+      <th>담당치료사</th><th>검사일</th>
+    </tr></thead>
+    <tbody>
+    ${data.map(d => {
+      const s = d.scores || {};
+      const type = s.type || '-';
+      const dt = d.submittedAt?.toDate?.()?.toLocaleDateString('ko-KR') || d.testDate || '-';
+      return `<tr onclick="showDetail('${d.id}')">
+        <td><strong>${d.name||'-'}</strong></td>
+        <td>${d.birth||'-'}</td>
+        <td><span class="type-badge">${type}</span> <small style="color:var(--g500)">${TYPE_NAMES[type]||''}</small></td>
+        <td style="color:var(--gm);font-weight:700">${s.Sstd||'-'}</td>
+        <td style="color:var(--gm);font-weight:700">${s.Astd||'-'}</td>
+        <td style="color:var(--gm);font-weight:700">${s.Rstd||'-'}</td>
+        <td style="color:var(--gm);font-weight:700">${s.Cstd||'-'}</td>
+        <td>${d.therapist||'-'}</td>
+        <td>${dt}</td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table>
+  <p style="margin-top:8px;font-size:.75rem;color:var(--g500);">총 ${data.length}명 · 클릭하면 상세 보기</p>`;
+};
+
+function renderDist() {
+  const el = document.getElementById('distContainer');
+  if(allDocs.length === 0) { el.innerHTML = '<div class="empty">📊 아직 데이터가 없어요.</div>'; return; }
+
+  const typeCnt = {};
+  allDocs.forEach(d => { const t = d.scores?.type||'?'; typeCnt[t]=(typeCnt[t]||0)+1; });
+  const total = allDocs.length;
+  const sorted = Object.entries(typeCnt).sort((a,b)=>b[1]-a[1]);
+
+  el.innerHTML = `<div class="dist-grid">
+    ${sorted.map(([type,cnt])=>`
+      <div class="dist-item">
+        <div class="type-name">${type}</div>
+        <div style="font-size:.72rem;color:var(--g500);margin-bottom:6px">${TYPE_NAMES[type]||''}</div>
+        <div class="type-count">${cnt}</div>
+        <div class="type-pct">${Math.round(cnt/total*100)}%</div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function renderAxis() {
+  const el = document.getElementById('axisContainer');
+  const n = allDocs.length;
+  if(n === 0) { el.innerHTML = '<div class="empty">📈 아직 데이터가 없어요.</div>'; return; }
+
+  const axes = [
+    {key:'Sstd', label:'S축', name:'감각 환경 적합성', max:100},
+    {key:'Astd', label:'A축', name:'통제 환경 적합성', max:100},
+    {key:'Rstd', label:'R축', name:'사회 환경 적합성', max:100},
+    {key:'Cstd', label:'C축', name:'변화 환경 적합성', max:100},
+  ];
+
+  el.innerHTML = axes.map(ax => {
+    const avg = Math.round(allDocs.reduce((s,d)=>s+(d.scores?.[ax.key]||0),0)/n);
+    const vals = allDocs.map(d=>d.scores?.[ax.key]||0).sort((a,b)=>a-b);
+    const min = vals[0], max = vals[vals.length-1];
+    const med = vals[Math.floor(vals.length/2)];
+    return `
+      <div style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:.88rem;font-weight:700;color:var(--gd)">${ax.label} ${ax.name}</span>
+          <span style="font-size:.82rem;color:var(--g500)">평균 ${avg}점 · 최소 ${min} · 중앙 ${med} · 최대 ${max}</span>
+        </div>
+        <div class="profile-bar-wrap">
+          <span class="ax">${ax.label}</span>
+          <div class="bar-bg">
+            <div class="bar-fill" style="width:${avg}%"></div>
+            <div class="bar-line"></div>
+          </div>
+          <span class="score">${avg} / 100</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.showDetail = function(id) {
+  const d = allDocs.find(x=>x.id===id);
+  if(!d) return;
+  const s = d.scores || {};
+  const type = s.type || '-';
+  const dt = d.submittedAt?.toDate?.()?.toLocaleDateString('ko-KR') || d.testDate || '-';
+
+  const axes = [
+    {label:'S축 감각', std:s.Sstd, raw:s.S, max:50},
+    {label:'A축 통제', std:s.Astd, raw:s.A, max:25},
+    {label:'R축 사회', std:s.Rstd, raw:s.R, max:25},
+    {label:'C축 변화', std:s.Cstd, raw:s.C, max:30},
+  ];
+
+  document.getElementById('modalBody').innerHTML = `
+    <h2>📋 ${d.name||'-'} 상세 결과</h2>
+    <div style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:4px;">
+      <span class="info-chip"><strong>생년월일</strong> ${d.birth||'-'}</span>
+      <span class="info-chip"><strong>성별</strong> ${d.gender==='male'?'남성':d.gender==='female'?'여성':'기타'}</span>
+      <span class="info-chip"><strong>담당치료사</strong> ${d.therapist||'-'}</span>
+      <span class="info-chip"><strong>검사일</strong> ${dt}</span>
+    </div>
+    <div style="background:var(--gl);border-radius:10px;padding:16px;text-align:center;margin-bottom:18px;">
+      <div style="font-size:.82rem;color:var(--gm);margin-bottom:4px;">HTICA 유형</div>
+      <div style="font-size:2rem;font-weight:800;color:var(--gd)">${type}</div>
+      <div style="font-size:1rem;color:var(--gm);margin-top:4px;">${TYPE_NAMES[type]||''}</div>
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-size:.88rem;font-weight:700;color:var(--gd);margin-bottom:10px;">4축 프로파일 (표준화 점수)</div>
+      ${axes.map(ax=>`
+        <div class="profile-bar-wrap">
+          <span class="ax">${ax.label.split(' ')[0]}</span>
+          <div class="bar-bg">
+            <div class="bar-fill" style="width:${ax.std||0}%"></div>
+            <div class="bar-line"></div>
+          </div>
+          <span class="score">${ax.std||0}점 (원점수 ${ax.raw||0}/${ax.max})</span>
+        </div>
+      `).join('')}
+      <p style="font-size:.72rem;color:var(--g500);margin-top:6px;">빨간 선 = 기준점(50점) / 50점 이상 대문자, 미만 소문자</p>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+};
+
+window.closeModal = function(e) {
+  if(!e || e.target===document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+};
+
+window.setTypeFilter = function(type, el) {
+  typeFilter = type;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+};
+
+window.switchTab = function(tab, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+};
+
+window.downloadCSV = function() {
+  if(allDocs.length===0){ alert('데이터가 없어요.'); return; }
+  let csv = '\uFEFF이름,생년월일,성별,유형,유형명,S축(표준),A축(표준),R축(표준),C축(표준),S축(원점수),A축(원점수),R축(원점수),C축(원점수),담당치료사,검사일\n';
+  allDocs.forEach(d=>{
+    const s = d.scores||{};
+    const dt = d.submittedAt?.toDate?.()?.toLocaleDateString('ko-KR')||d.testDate||'';
+    csv += `"${d.name||''}","${d.birth||''}","${d.gender||''}","${s.type||''}","${TYPE_NAMES[s.type]||''}",${s.Sstd||0},${s.Astd||0},${s.Rstd||0},${s.Cstd||0},${s.S||0},${s.A||0},${s.R||0},${s.C||0},"${d.therapist||''}","${dt}"\n`;
+  });
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'HTICA_내담자결과.csv';
+  a.click();
+};
+
+loadData();
+</script>
+</body>
+</html>
