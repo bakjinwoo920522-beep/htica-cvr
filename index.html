@@ -351,6 +351,15 @@
     각 문항이 해당 구인(축)을 측정하는 데 <strong>필수적인지</strong> 3점 척도로 평정해 주십시오. 소요 시간: 약 30~40분
   </div>
   <div class="warn-box">⚠️ 다른 전문가와 상의하지 않고 <strong>독립적으로</strong> 작성해 주십시오. (CVR 검증 원칙)</div>
+  <div class="warn-box" style="background:#FEE2E2;border-color:#DC2626;color:#7F1D1D;">
+    🚫 <strong>본인에 대한 검사가 아닙니다!</strong> 문항을 읽고 "나는 그렇다/아니다"로 답하지 마세요.<br>
+    전문가로서 <strong>"이 문항이 내담자 사정 척도에 꼭 필요한 문항인가?"</strong>만 판단해 주십시오.<br>
+    예) "원예 활동이 즐겁다" 문항 → 내가 즐거운지가 아니라, 이 질문이 척도에 필요한지를 평정합니다.
+  </div>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:.9rem;cursor:pointer">
+    <input type="checkbox" id="confirmRole" required style="margin-top:3px">
+    <span>위 안내를 확인했습니다. <strong>본인에 대한 검사가 아니라</strong> 각 문항이 척도에 필요한지를 전문가로서 평정하겠습니다.</span>
+  </label>
 
   <div class="grid-2">
     <div>
@@ -553,11 +562,11 @@ const section = document.getElementById('items-section');
         </div>
         <div class="rating-group">
           <input type="radio" name="item_${item.no}" id="r${item.no}_3" value="3" required>
-          <label for="r${item.no}_3"><span class="score-num">3</span>필수적이다</label>
+          <label for="r${item.no}_3"><span class="score-num">3</span>척도에<br>필수적이다</label>
           <input type="radio" name="item_${item.no}" id="r${item.no}_2" value="2">
           <label for="r${item.no}_2"><span class="score-num">2</span>유용하지만<br>필수는 아님</label>
           <input type="radio" name="item_${item.no}" id="r${item.no}_1" value="1">
-          <label for="r${item.no}_1"><span class="score-num">1</span>불필요하다</label>
+          <label for="r${item.no}_1"><span class="score-num">1</span>척도에<br>불필요하다</label>
         </div>
         <div class="item-comment">
           <label class="field-label">의견 / 수정 제안 (선택)</label>
