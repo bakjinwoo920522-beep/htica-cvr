@@ -194,6 +194,17 @@ window.loadData = async function() {
   try {
     const snap = await getDocs(query(collection(db, 'htica_client_results')));
     allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    // 바닥보정 표준점수(중간값=50)로 유형 재계산 — 저장값 대신 표시 시점에 보정 적용
+    allDocs.forEach(d => {
+      const s = d.scores; if(!s) return;
+      if([s.S,s.A,s.R,s.C].every(v => typeof v === 'number')) {
+        s.Sstd = Math.round((s.S - 10) / 40 * 100);
+        s.Astd = Math.round((s.A - 5) / 20 * 100);
+        s.Rstd = Math.round((s.R - 5) / 20 * 100);
+        s.Cstd = Math.round((s.C - 6) / 24 * 100);
+        s.type = (s.Sstd>=50?'S':'s') + (s.Astd>=50?'A':'a') + (s.Rstd>=50?'R':'r') + (s.Cstd>=50?'C':'c');
+      }
+    });
     renderAll();
   } catch(e) {
     document.getElementById('listContainer').innerHTML =
